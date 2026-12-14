@@ -93,3 +93,23 @@ describe('relatório', () => {
     }
   });
 });
+
+describe('validador de PDF', () => {
+  const { validarPdf } = require('../scripts/gerar-pdf');
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pdf-teste-'));
+
+  test('recusa arquivo inexistente, vazio ou que não é PDF', () => {
+    assert.match(validarPdf(path.join(pasta, 'nao-existe.pdf')), /não foi criado/);
+    fs.writeFileSync(path.join(pasta, 'vazio.pdf'), '');
+    assert.match(validarPdf(path.join(pasta, 'vazio.pdf')), /pequeno demais/);
+    fs.writeFileSync(path.join(pasta, 'falso.pdf'), '<html>'.repeat(2000));
+    assert.match(validarPdf(path.join(pasta, 'falso.pdf')), /assinatura de PDF/);
+  });
+
+  test('aceita um PDF com páginas', () => {
+    const conteudo = '%PDF-1.4\n1 0 obj << /Type /Page >> endobj\n' + ' '.repeat(6000) + '\n%%EOF';
+    fs.writeFileSync(path.join(pasta, 'ok.pdf'), conteudo);
+    assert.equal(validarPdf(path.join(pasta, 'ok.pdf')), null);
+    fs.rmSync(pasta, { recursive: true, force: true });
+  });
+});

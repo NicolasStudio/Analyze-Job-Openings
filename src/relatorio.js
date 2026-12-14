@@ -138,7 +138,7 @@ function montarHtml({ meta, analisadas, resumo, descartadas = [] }) {
             ? `<details><summary>O que a vaga está pedindo (trechos da descrição)</summary><ul class="trechos">${trechos}</ul></details>`
             : ''
         }
-        <details><summary>Descrição completa</summary><pre>${esc(v.descricao)}</pre></details>
+        <details class="descricao-completa"><summary>Descrição completa</summary><pre>${esc(v.descricao)}</pre></details>
       </article>`;
     })
     .join('');
@@ -223,6 +223,23 @@ function montarHtml({ meta, analisadas, resumo, descartadas = [] }) {
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--borda); }
   th:not(:first-child), td:not(:first-child) { text-align: right; }
   footer { margin-top: 40px; color: var(--texto-2); font-size: 13px; }
+
+  /* versão PDF / impressão: tudo visível, sem controles interativos */
+  @media print {
+    :root { color-scheme: light; --bg: #fff; --surface: #fff; --borda: #d9dce1; --texto: #191919; --texto-2: #555;
+            --grade: #eceef1; --serie: #257de0; --serie-suave: #e8f1fc; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { font-size: 12px; }
+    main { max-width: none; padding: 0; }
+    .filtro select, .filtro .limpar, #contagem, .dica, .descricao-completa, .grade-2 > .card > details,
+    .barra-sub { display: none !important; }
+    .barra { cursor: default; padding: 3px 8px; }
+    .card, .vaga, .kpi { break-inside: avoid; }
+    .grade-2 { grid-template-columns: 2fr 1fr; }
+    details > summary { list-style: none; font-weight: 600; color: var(--texto); }
+    details > summary::-webkit-details-marker { display: none; }
+    a { color: inherit; text-decoration: none; }
+  }
 </style>
 </head>
 <body>
@@ -243,7 +260,7 @@ function montarHtml({ meta, analisadas, resumo, descartadas = [] }) {
   <section class="grade-2">
     <div class="card">
       <h2>Quantas vagas pedem cada competência</h2>
-      <p class="sub" style="margin-top:-10px">Clique numa barra para ver só as vagas que pedem aquilo.</p>
+      <p class="sub barra-sub" style="margin-top:-10px">Clique numa barra para ver só as vagas que pedem aquilo.</p>
       <div class="barras">${barras}</div>
       <details><summary>Ver como tabela</summary>
         <table><thead><tr><th>Competência</th><th>Vagas</th><th>%</th></tr></thead><tbody>${linhasTabela}</tbody></table>
@@ -305,6 +322,11 @@ function montarHtml({ meta, analisadas, resumo, descartadas = [] }) {
     filtro.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
   aplicar('');
+  // PDF / impressão: abre os trechos e a lista de ignoradas (a descrição completa fica de fora)
+  const abrirParaImpressao = () =>
+    document.querySelectorAll('details:not(.descricao-completa)').forEach((d) => (d.open = true));
+  window.addEventListener('beforeprint', abrirParaImpressao);
+  if (new URLSearchParams(location.search).has('pdf')) abrirParaImpressao();
 </script>
 </body>
 </html>`;

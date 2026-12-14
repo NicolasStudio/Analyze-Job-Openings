@@ -114,6 +114,7 @@ Em seguida o Cypress abre o LinkedIn. **Faça login na janela que abrir:** a aut
 | `npm run cy:open` | Abre o Cypress interativo (usa `config/busca.json`) |
 | `npm run reprocessar` | Refaz o relatório da última execução **sem abrir o LinkedIn** (útil depois de mudar as palavras-chave). Para uma execução específica: `npm run reprocessar -- reports/<pasta>` |
 | `npm run exemplo` | Gera um relatório com dados fictícios, para ver o formato |
+| `npm run pdf` | Gera o PDF do relatório da última execução (o `buscar` já faz isso no fim). Para uma execução específica: `npm run pdf -- reports/<pasta>` |
 | `npm test` | Roda os testes da análise de vagas (sem abrir o LinkedIn) |
 | `npm run abrir-relatorio` | Abre o último relatório |
 
@@ -125,6 +126,7 @@ Cada execução cria uma pasta própria em `reports/` com tudo que foi gerado ne
 reports/
   2026-12-13_21-26-56_analista-de-qa/
     relatorio.html     relatório da execução
+    relatorio.pdf      o mesmo relatório em PDF, pronto para compartilhar
     dados.json         vagas coletadas (usado pelo reprocessar)
     prints/            prints da execução; guarde aqui também os seus
   ultimo-relatorio.html   cópia do relatório mais recente
@@ -141,7 +143,9 @@ A cada `git push`, o [GitHub Actions](https://github.com/NicolasStudio/Analyze-J
 1. instala as dependências;
 2. verifica a sintaxe dos scripts;
 3. roda os testes da análise (`npm test`): acentos, palavras-chave ("java" não conta como "javascript"), anos de experiência, senioridade, filtro de área e geração do relatório;
-4. gera o relatório com os dados de exemplo e anexa o arquivo à execução, para download.
+4. gera o relatório com os dados de exemplo;
+5. converte o relatório em **PDF** e valida o arquivo (assinatura de PDF, tamanho e páginas). Se o PDF não sair válido, o pipeline falha;
+6. anexa o HTML e o PDF à execução, para download em **Actions → execução → Artifacts → relatorio-de-exemplo**.
 
 O pipeline não abre o LinkedIn: o login é manual e acontece só na máquina de quem usa. O selo **CI** no topo deste README mostra o resultado da última execução.
 
@@ -183,7 +187,7 @@ cypress/
 src/
   analisador.js              palavras-chave, anos de experiência e senioridade
   relatorio.js               geração do relatório HTML
-scripts/                     buscar, reprocessar e abrir relatório
+scripts/                     buscar, reprocessar, gerar PDF e abrir relatório
 tests/                       testes da análise (npm test)
 .github/workflows/ci.yml     pipeline do GitHub Actions
 reports/                     uma pasta por execução (fora do git)

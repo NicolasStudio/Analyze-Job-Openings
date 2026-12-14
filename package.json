@@ -11,6 +11,7 @@
     "reprocessar": "node scripts/reprocessar.js",
     "exemplo": "node scripts/reprocessar.js exemplos/vagas-exemplo.json",
     "abrir-relatorio": "node scripts/abrir-relatorio.js",
+    "pdf": "node scripts/gerar-pdf.js",
     "test": "node --test"
   },
   "devDependencies": {

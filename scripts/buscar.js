@@ -9,6 +9,8 @@ const path = require('path');
 const readline = require('readline/promises');
 const { spawnSync } = require('child_process');
 const { abrirNoNavegador } = require('./abrir-relatorio');
+const { gerarPdf } = require('./gerar-pdf');
+const { pastaMaisRecente } = require('../src/relatorio');
 
 const RAIZ = path.resolve(__dirname, '..');
 const padrao = JSON.parse(fs.readFileSync(path.join(RAIZ, 'config', 'busca.json'), 'utf-8'));
@@ -53,6 +55,12 @@ async function main() {
   if (resultado.status === 0 && fs.existsSync(ultimo)) {
     console.log(`\nAbrindo o relatório: ${ultimo}`);
     abrirNoNavegador(ultimo);
+    // versão em PDF ao lado do relatório (se não houver Chrome/Edge, só avisa)
+    try {
+      console.log(`PDF gerado: ${gerarPdf(pastaMaisRecente())}`);
+    } catch (e) {
+      console.warn(`Não foi possível gerar o PDF: ${e.message}`);
+    }
   } else {
     console.error('\nA execução do Cypress falhou. Veja o print em cypress/screenshots/.');
     console.error('Se algumas vagas já tinham sido lidas, rode "npm run reprocessar" para gerar o relatório com elas.');

@@ -40,9 +40,14 @@ jobs:
       - name: Gera o relatório com dados de exemplo
         run: npm run exemplo
 
-      - name: Anexa o relatório de exemplo à execução
+      - name: Gera e valida o PDF do relatório
+        run: npm run pdf
+
+      - name: Anexa o relatório (HTML e PDF) à execução
         uses: actions/upload-artifact@v4
         with:
           name: relatorio-de-exemplo
-          path: reports/*/relatorio.html
+          path: |
+            reports/*/relatorio.html
+            reports/*/relatorio.pdf
           if-no-files-found: error
