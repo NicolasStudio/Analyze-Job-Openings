@@ -10,7 +10,8 @@
     "cy:run": "cypress run --headed --spec cypress/e2e/analisar-vagas.cy.js",
     "reprocessar": "node scripts/reprocessar.js",
     "exemplo": "node scripts/reprocessar.js exemplos/vagas-exemplo.json",
-    "abrir-relatorio": "node scripts/abrir-relatorio.js"
+    "abrir-relatorio": "node scripts/abrir-relatorio.js",
+    "test": "node --test"
   },
   "devDependencies": {
     "cypress": "^14.0.0"

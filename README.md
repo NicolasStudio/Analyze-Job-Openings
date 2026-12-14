@@ -1,5 +1,6 @@
 # Analyze Job Openings
 
+[![CI](https://github.com/NicolasStudio/Analyze-Job-Openings/actions/workflows/ci.yml/badge.svg)](https://github.com/NicolasStudio/Analyze-Job-Openings/actions/workflows/ci.yml)
 ![Cypress](https://img.shields.io/badge/Cypress-14-69D3A7?logo=cypress&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=black)
@@ -113,6 +114,7 @@ Em seguida o Cypress abre o LinkedIn. **Faça login na janela que abrir:** a aut
 | `npm run cy:open` | Abre o Cypress interativo (usa `config/busca.json`) |
 | `npm run reprocessar` | Refaz o relatório da última execução **sem abrir o LinkedIn** (útil depois de mudar as palavras-chave). Para uma execução específica: `npm run reprocessar -- reports/<pasta>` |
 | `npm run exemplo` | Gera um relatório com dados fictícios, para ver o formato |
+| `npm test` | Roda os testes da análise de vagas (sem abrir o LinkedIn) |
 | `npm run abrir-relatorio` | Abre o último relatório |
 
 ### Onde ficam os resultados
@@ -129,6 +131,19 @@ reports/
 ```
 
 A pasta `reports/` não vai para o git. Os prints usados neste README ficam em `docs/imagens/`.
+
+---
+
+## Testes e integração contínua
+
+A cada `git push`, o [GitHub Actions](https://github.com/NicolasStudio/Analyze-Job-Openings/actions/workflows/ci.yml) roda um pipeline que confere se o projeto continua funcionando:
+
+1. instala as dependências;
+2. verifica a sintaxe dos scripts;
+3. roda os testes da análise (`npm test`): acentos, palavras-chave ("java" não conta como "javascript"), anos de experiência, senioridade, filtro de área e geração do relatório;
+4. gera o relatório com os dados de exemplo e anexa o arquivo à execução, para download.
+
+O pipeline não abre o LinkedIn: o login é manual e acontece só na máquina de quem usa. O selo **CI** no topo deste README mostra o resultado da última execução.
 
 ---
 
@@ -169,6 +184,8 @@ src/
   analisador.js              palavras-chave, anos de experiência e senioridade
   relatorio.js               geração do relatório HTML
 scripts/                     buscar, reprocessar e abrir relatório
+tests/                       testes da análise (npm test)
+.github/workflows/ci.yml     pipeline do GitHub Actions
 reports/                     uma pasta por execução (fora do git)
 docs/imagens/                prints usados neste README
 ```

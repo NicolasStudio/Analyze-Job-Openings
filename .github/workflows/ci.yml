@@ -1,0 +1,48 @@
+# Roda a cada push e pull request: confere se a análise de vagas e o relatório
+# continuam funcionando. Não abre o LinkedIn (o login é manual, só na máquina de quem usa).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    name: Testes e relatório de exemplo
+    runs-on: ubuntu-latest
+    env:
+      # o navegador do Cypress não é usado aqui: pular o download deixa o pipeline mais rápido
+      CYPRESS_INSTALL_BINARY: 0
+      # não tentar abrir o relatório no navegador
+      NAO_ABRIR: 1
+
+    steps:
+      - name: Baixa o código
+        uses: actions/checkout@v4
+
+      - name: Instala o Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instala as dependências
+        run: npm ci
+
+      - name: Verifica a sintaxe dos scripts
+        run: for f in src/*.js scripts/*.js cypress.config.js; do node --check "$f"; done
+
+      - name: Testes da análise de vagas
+        run: npm test
+
+      - name: Gera o relatório com dados de exemplo
+        run: npm run exemplo
+
+      - name: Anexa o relatório de exemplo à execução
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-de-exemplo
+          path: reports/*/relatorio.html
+          if-no-files-found: error

@@ -62,7 +62,7 @@ function salvarDadosBrutos({ meta, vagas }, pasta) {
   return destino;
 }
 
-function gerarRelatorio({ meta, vagas }, { pasta } = {}) {
+function gerarRelatorio({ meta, vagas }, { pasta, atualizarUltimo = true } = {}) {
   const { titulos, palavrasChave } = carregarPerfil(meta.perfil);
   // ao reprocessar dados antigos, aplica também o filtro de título atual
   const descartadas = [...(meta.descartadas || [])];
@@ -79,9 +79,9 @@ function gerarRelatorio({ meta, vagas }, { pasta } = {}) {
   const html = montarHtml({ meta, analisadas, resumo, descartadas });
   const arquivoHtml = path.join(destino, 'relatorio.html');
   fs.writeFileSync(arquivoHtml, html, 'utf-8');
-  fs.writeFileSync(path.join(PASTA_RELATORIOS, 'ultimo-relatorio.html'), html, 'utf-8');
+  if (atualizarUltimo) fs.writeFileSync(path.join(PASTA_RELATORIOS, 'ultimo-relatorio.html'), html, 'utf-8');
 
-  return { arquivoHtml, pasta: destino, totalVagas: resumo.totalVagas };
+  return { arquivoHtml, pasta: destino, totalVagas: resumo.totalVagas, resumo, descartadas };
 }
 
 function montarHtml({ meta, analisadas, resumo, descartadas = [] }) {
