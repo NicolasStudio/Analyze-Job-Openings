@@ -28,7 +28,6 @@ describe('LinkedIn – análise de vagas', () => {
       meta: { ...busca, coletadoEm: new Date().toISOString(), descartadas: [] },
       vagas: [],
     };
-    let arquivoDados;
 
     const registrar = (vaga) => {
       const posicao = `[${dados.vagas.length}/${busca.maxVagas}]`;
@@ -49,10 +48,14 @@ describe('LinkedIn – análise de vagas', () => {
       cy.task('log', `[${dados.vagas.length}/${busca.maxVagas}] ${vaga.titulo} @ ${vaga.empresa}: ${resumo}`, { log: false });
 
       // salva o progresso a cada vaga: se algo quebrar, dá para reprocessar
-      cy.task('salvarDadosBrutos', { dados, arquivo: arquivoDados }, { log: false }).then((arquivo) => {
-        arquivoDados = arquivo;
-      });
+      cy.task('salvarDadosBrutos', { dados }, { log: false });
     };
+
+    // cria reports/<data>_<cargo>/ (relatório, dados e prints desta execução)
+    let pasta = '';
+    cy.task('iniciarExecucao', { cargo: busca.cargo }, { log: false }).then((p) => {
+      pasta = p.split(/[\\/]/).pop();
+    });
 
     cy.loginLinkedIn();
     cy.abrirMenuVagas();
@@ -105,7 +108,7 @@ describe('LinkedIn – análise de vagas', () => {
     cy.wrap(null, { log: false })
       .then(() => {
         expect(dados.vagas.length, 'vagas da área lidas com sucesso').to.be.greaterThan(0);
-        return cy.task('gerarRelatorio', { dados, arquivoDados });
+        return cy.task('gerarRelatorio', { dados });
       })
       .then(({ arquivoHtml, totalVagas }) => {
         cy.task('log', `\nFIM. Relatório com ${totalVagas} vaga(s): ${arquivoHtml}\n`);
@@ -116,7 +119,7 @@ describe('LinkedIn – análise de vagas', () => {
           aviso.style.cssText =
             'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;' +
             'background:rgba(0,0,0,.75);color:#fff;font:600 22px/1.5 system-ui,sans-serif;text-align:center;padding:40px';
-          aviso.textContent = `Análise concluída: ${totalVagas} vaga(s). O relatório foi salvo em reports/ultimo-relatorio.html`;
+          aviso.textContent = `Análise concluída: ${totalVagas} vaga(s). O relatório foi salvo em reports/${pasta}/relatorio.html`;
           doc.body.appendChild(aviso);
         });
         cy.capturaReadme('05-fim');

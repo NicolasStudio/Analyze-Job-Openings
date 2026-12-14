@@ -1,7 +1,11 @@
 const { defineConfig } = require('cypress');
 const fs = require('fs');
 const path = require('path');
-const { gerarRelatorio, salvarDadosBrutos, PASTA_RELATORIOS } = require('./src/relatorio');
+const { gerarRelatorio, salvarDadosBrutos, criarPastaExecucao, PASTA_RELATORIOS } = require('./src/relatorio');
+
+// pasta da execução atual: reports/<data>_<cargo>/ (criada pela task iniciarExecucao)
+let pastaAtual = null;
+const pastaDaExecucao = () => pastaAtual || PASTA_RELATORIOS;
 
 module.exports = defineConfig({
   e2e: {
@@ -32,26 +36,32 @@ module.exports = defineConfig({
       'px.ads.linkedin.com',
     ],
     setupNodeEvents(on) {
-      // prints para o README (--env capturas=true): copia para docs/imagens/<nome>.png
+      // todo print da execução (etapas com --env capturas=true e prints de falha)
+      // vai também para reports/<execução>/prints/
       on('after:screenshot', (detalhes) => {
-        const m = path.basename(detalhes.path).match(/^readme-(.+?)(?: \(\d+\))?\.png$/);
-        if (!m) return;
-        const destino = path.join(__dirname, 'docs', 'imagens', `${m[1]}.png`);
+        if (!pastaAtual) return;
+        const nome = path.basename(detalhes.path).replace(/^readme-/, '').replace(/ \(\d+\)(?=\.png$)/, '');
+        const destino = path.join(pastaAtual, 'prints', nome);
         fs.mkdirSync(path.dirname(destino), { recursive: true });
         fs.copyFileSync(detalhes.path, destino);
         console.log(`Print salvo: ${destino}`);
       });
 
       on('task', {
-        salvarDadosBrutos({ dados, arquivo }) {
-          return salvarDadosBrutos(dados, arquivo);
+        iniciarExecucao({ cargo }) {
+          pastaAtual = criarPastaExecucao(cargo);
+          console.log(`Pasta desta execução: ${pastaAtual}`);
+          return pastaAtual;
         },
-        gerarRelatorio({ dados, arquivoDados }) {
-          return gerarRelatorio(dados, { arquivoDados });
+        salvarDadosBrutos({ dados }) {
+          return salvarDadosBrutos(dados, pastaDaExecucao());
+        },
+        gerarRelatorio({ dados }) {
+          return gerarRelatorio(dados, { pasta: pastaAtual || undefined });
         },
         salvarDebug({ nome, html, url }) {
-          fs.mkdirSync(PASTA_RELATORIOS, { recursive: true });
-          const arquivo = path.join(PASTA_RELATORIOS, `debug-${nome}.html`);
+          const arquivo = path.join(pastaDaExecucao(), `debug-${nome}.html`);
+          fs.mkdirSync(path.dirname(arquivo), { recursive: true });
           fs.writeFileSync(arquivo, `<!-- ${url} -->\n${html}`, 'utf-8');
           console.log(`HTML salvo para diagnóstico: ${arquivo}`);
           return arquivo;

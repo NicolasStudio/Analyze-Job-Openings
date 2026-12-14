@@ -40,7 +40,17 @@ Clica na vaga, lê a descrição no painel e procura as palavras-chave do perfil
 
 ### 6. Relatório
 
-![Relatório HTML gerado](docs/imagens/06-relatorio.png)
+Resumo e gráfico das competências mais pedidas:
+
+![Resumo do relatório com o gráfico de competências](docs/imagens/06-relatorio.png)
+
+Cada vaga com as competências encontradas, os trechos da descrição e o filtro por competência:
+
+![Lista de vagas no relatório](docs/imagens/07-relatorio-vagas.png)
+
+Vagas puladas por não serem da área:
+
+![Vagas ignoradas pelo filtro de título](docs/imagens/08-relatorio-ignoradas.png)
 
 O relatório mostra:
 - quantas vagas pedem cada competência, com gráfico e tabela;
@@ -99,13 +109,26 @@ Em seguida o Cypress abre o LinkedIn. **Faça login na janela que abrir:** a aut
 | Comando | O que faz |
 |---|---|
 | `npm run buscar` | Execução normal, com perguntas no terminal |
-| `npm run capturas` | Igual ao `buscar`, mas salva prints de cada etapa em `docs/imagens/` |
+| `npm run capturas` | Igual ao `buscar`, mas tira prints de cada etapa (login, busca, lista, vaga, fim) |
 | `npm run cy:open` | Abre o Cypress interativo (usa `config/busca.json`) |
-| `npm run reprocessar` | Refaz o relatório da última coleta **sem abrir o LinkedIn** (útil depois de mudar as palavras-chave) |
+| `npm run reprocessar` | Refaz o relatório da última execução **sem abrir o LinkedIn** (útil depois de mudar as palavras-chave). Para uma execução específica: `npm run reprocessar -- reports/<pasta>` |
 | `npm run exemplo` | Gera um relatório com dados fictícios, para ver o formato |
 | `npm run abrir-relatorio` | Abre o último relatório |
 
-Os relatórios ficam em `reports/` e não vão para o git.
+### Onde ficam os resultados
+
+Cada execução cria uma pasta própria em `reports/` com tudo que foi gerado nela:
+
+```
+reports/
+  2026-12-13_21-26-56_analista-de-qa/
+    relatorio.html     relatório da execução
+    dados.json         vagas coletadas (usado pelo reprocessar)
+    prints/            prints da execução; guarde aqui também os seus
+  ultimo-relatorio.html   cópia do relatório mais recente
+```
+
+A pasta `reports/` não vai para o git. Os prints usados neste README ficam em `docs/imagens/`.
 
 ---
 
@@ -146,6 +169,7 @@ src/
   analisador.js              palavras-chave, anos de experiência e senioridade
   relatorio.js               geração do relatório HTML
 scripts/                     buscar, reprocessar e abrir relatório
+reports/                     uma pasta por execução (fora do git)
 docs/imagens/                prints usados neste README
 ```
 

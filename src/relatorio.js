@@ -1,12 +1,13 @@
 /**
- * Recebe as vagas brutas coletadas pelo Cypress, analisa e grava:
- *   reports/dados-<data>.json        (dados brutos, para reprocessar depois)
- *   reports/relatorio-<data>.html    (relatório)
- *   reports/ultimo-relatorio.html    (cópia do mais recente)
+ * Cada execução ganha a sua pasta em reports/:
+ *   reports/<data>_<cargo>/relatorio.html   relatório
+ *   reports/<data>_<cargo>/dados.json       vagas coletadas (para reprocessar)
+ *   reports/<data>_<cargo>/prints/          prints da execução (e os que você quiser guardar)
+ *   reports/ultimo-relatorio.html           cópia do relatório mais recente
  */
 const fs = require('fs');
 const path = require('path');
-const { analisarVaga, resumir, tituloCombina } = require('./analisador');
+const { analisarVaga, resumir, tituloCombina, normalizar } = require('./analisador');
 
 const RAIZ = path.resolve(__dirname, '..');
 const PASTA_RELATORIOS = path.join(RAIZ, 'reports');
@@ -32,35 +33,55 @@ function esc(valor) {
     .replace(/"/g, '&quot;');
 }
 
-/** grava só os dados brutos (usado durante a coleta para não perder progresso) */
-function salvarDadosBrutos({ meta, vagas }, arquivo) {
-  fs.mkdirSync(PASTA_RELATORIOS, { recursive: true });
-  const destino = arquivo || path.join(PASTA_RELATORIOS, `dados-${carimbo()}.json`);
+/** cria reports/<data>_<cargo>/ com a subpasta prints/ */
+function criarPastaExecucao(rotulo = 'busca') {
+  const slug = normalizar(rotulo).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'busca';
+  const pasta = path.join(PASTA_RELATORIOS, `${carimbo()}_${slug}`);
+  fs.mkdirSync(path.join(pasta, 'prints'), { recursive: true });
+  return pasta;
+}
+
+/** pasta de execução mais recente que tenha dados.json */
+function pastaMaisRecente() {
+  if (!fs.existsSync(PASTA_RELATORIOS)) return null;
+  return (
+    fs
+      .readdirSync(PASTA_RELATORIOS, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && fs.existsSync(path.join(PASTA_RELATORIOS, d.name, 'dados.json')))
+      .map((d) => path.join(PASTA_RELATORIOS, d.name))
+      .sort()
+      .pop() || null
+  );
+}
+
+/** grava as vagas coletadas em <pasta>/dados.json (usado durante a coleta para não perder progresso) */
+function salvarDadosBrutos({ meta, vagas }, pasta) {
+  fs.mkdirSync(pasta, { recursive: true });
+  const destino = path.join(pasta, 'dados.json');
   fs.writeFileSync(destino, JSON.stringify({ meta, vagas }, null, 2), 'utf-8');
   return destino;
 }
 
-function gerarRelatorio({ meta, vagas }, { arquivoDados } = {}) {
+function gerarRelatorio({ meta, vagas }, { pasta } = {}) {
   const { titulos, palavrasChave } = carregarPerfil(meta.perfil);
   // ao reprocessar dados antigos, aplica também o filtro de título atual
   const descartadas = [...(meta.descartadas || [])];
   const daArea = vagas.filter((v) => {
     if (tituloCombina(v.titulo, titulos)) return true;
-    descartadas.push({ id: v.id, titulo: v.titulo, empresa: v.empresa, url: v.url });
+    if (!descartadas.some((d) => d.id === v.id)) descartadas.push({ id: v.id, titulo: v.titulo, empresa: v.empresa, url: v.url });
     return false;
   });
   const analisadas = daArea.map((v) => ({ ...v, ...analisarVaga(v, palavrasChave) }));
   const resumo = resumir(analisadas, palavrasChave);
 
-  fs.mkdirSync(PASTA_RELATORIOS, { recursive: true });
-  const marca = carimbo();
-  const dados = arquivoDados || salvarDadosBrutos({ meta, vagas }, path.join(PASTA_RELATORIOS, `dados-${marca}.json`));
+  const destino = pasta || criarPastaExecucao(meta.cargo);
+  salvarDadosBrutos({ meta, vagas }, destino);
   const html = montarHtml({ meta, analisadas, resumo, descartadas });
-  const arquivoHtml = path.join(PASTA_RELATORIOS, `relatorio-${marca}.html`);
+  const arquivoHtml = path.join(destino, 'relatorio.html');
   fs.writeFileSync(arquivoHtml, html, 'utf-8');
   fs.writeFileSync(path.join(PASTA_RELATORIOS, 'ultimo-relatorio.html'), html, 'utf-8');
 
-  return { arquivoHtml, arquivoDados: dados, totalVagas: resumo.totalVagas };
+  return { arquivoHtml, pasta: destino, totalVagas: resumo.totalVagas };
 }
 
 function montarHtml({ meta, analisadas, resumo, descartadas = [] }) {
@@ -289,4 +310,4 @@ function montarHtml({ meta, analisadas, resumo, descartadas = [] }) {
 </html>`;
 }
 
-module.exports = { gerarRelatorio, salvarDadosBrutos, carregarPerfil, PASTA_RELATORIOS };
+module.exports = { gerarRelatorio, salvarDadosBrutos, criarPastaExecucao, pastaMaisRecente, carregarPerfil, PASTA_RELATORIOS };
