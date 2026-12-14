@@ -25,6 +25,8 @@ function carimbo(data = new Date()) {
   return `${data.getFullYear()}-${p(data.getMonth() + 1)}-${p(data.getDate())}_${p(data.getHours())}-${p(data.getMinutes())}-${p(data.getSeconds())}`;
 }
 
+const dataHora = (valor) => new Date(valor || Date.now()).toLocaleString('pt-BR');
+
 function esc(valor) {
   return String(valor ?? '')
     .replace(/&/g, '&amp;')
@@ -245,7 +247,9 @@ function montarHtml({ meta, analisadas, resumo, descartadas = [] }) {
 <body>
 <main>
   <h1>Vagas de “${esc(meta.cargo)}”</h1>
-  <p class="sub">LinkedIn · ${esc(meta.localizacao || 'qualquer local')} · perfil de palavras-chave <b>${esc(meta.perfil)}</b> · coletado em ${esc(new Date(meta.coletadoEm || Date.now()).toLocaleString('pt-BR'))}</p>
+  <p class="sub">LinkedIn · ${esc(meta.localizacao || 'qualquer local')} · perfil de palavras-chave <b>${esc(meta.perfil)}</b> · ${
+    meta.exemplo ? '<b>dados fictícios de exemplo</b>' : `vagas coletadas em ${esc(dataHora(meta.coletadoEm))}`
+  } · relatório gerado em ${esc(dataHora(new Date()))}</p>
 
   <section class="kpis">
     <div class="card kpi"><div class="rotulo">Vagas analisadas</div><div class="valor">${resumo.totalVagas}</div></div>

@@ -1,10 +1,10 @@
 {
   "meta": {
-    "cargo": "Analista de QA (dados de exemplo)",
+    "cargo": "Analista de QA",
     "localizacao": "Brasil",
     "perfil": "qa",
     "maxVagas": 4,
-    "coletadoEm": "2026-12-13T19:00:00.000Z"
+    "exemplo": true
   },
   "vagas": [
     {

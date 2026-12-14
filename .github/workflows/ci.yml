@@ -17,13 +17,15 @@ jobs:
       CYPRESS_INSTALL_BINARY: 0
       # não tentar abrir o relatório no navegador
       NAO_ABRIR: 1
+      # datas do relatório no horário de Brasília (o servidor usa UTC)
+      TZ: America/Sao_Paulo
 
     steps:
       - name: Baixa o código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Instala o Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -44,7 +46,7 @@ jobs:
         run: npm run pdf
 
       - name: Anexa o relatório (HTML e PDF) à execução
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: relatorio-de-exemplo
           path: |
