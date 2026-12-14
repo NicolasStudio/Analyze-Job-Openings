@@ -42,13 +42,16 @@ jobs:
       - name: Gera o relatório com dados de exemplo
         run: npm run exemplo
 
+      - name: Data e hora da execução (horário de Brasília)
+        run: echo "CARIMBO=$(date +'%Y-%m-%d_%H-%M')" >> "$GITHUB_ENV"
+
       - name: Gera e valida o PDF do relatório
         run: npm run pdf
 
       - name: Anexa o relatório (HTML e PDF) à execução
         uses: actions/upload-artifact@v5
         with:
-          name: relatorio-de-exemplo
+          name: relatorio-exemplo_${{ env.CARIMBO }}
           path: |
             reports/*/relatorio.html
             reports/*/relatorio.pdf

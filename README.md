@@ -145,7 +145,7 @@ A cada `git push`, o [GitHub Actions](https://github.com/NicolasStudio/Analyze-J
 3. roda os testes da análise (`npm test`): acentos, palavras-chave ("java" não conta como "javascript"), anos de experiência, senioridade, filtro de área e geração do relatório;
 4. gera o relatório com os dados de exemplo;
 5. converte o relatório em **PDF** e valida o arquivo (assinatura de PDF, tamanho e páginas). Se o PDF não sair válido, o pipeline falha;
-6. anexa o HTML e o PDF à execução, para download em **Actions → execução → Artifacts → relatorio-de-exemplo**.
+6. anexa o HTML e o PDF à execução, para download em **Actions → execução → Artifacts → relatorio-exemplo_<data>_<hora>**.
 
 O pipeline não abre o LinkedIn: o login é manual e acontece só na máquina de quem usa. O selo **CI** no topo deste README mostra o resultado da última execução.
 

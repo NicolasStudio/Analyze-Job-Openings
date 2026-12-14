@@ -76,7 +76,7 @@ function gerarRelatorio({ meta, vagas }, { pasta, atualizarUltimo = true } = {})
   const analisadas = daArea.map((v) => ({ ...v, ...analisarVaga(v, palavrasChave) }));
   const resumo = resumir(analisadas, palavrasChave);
 
-  const destino = pasta || criarPastaExecucao(meta.cargo);
+  const destino = pasta || criarPastaExecucao(meta.exemplo ? `${meta.cargo} exemplo` : meta.cargo);
   salvarDadosBrutos({ meta, vagas }, destino);
   const html = montarHtml({ meta, analisadas, resumo, descartadas });
   const arquivoHtml = path.join(destino, 'relatorio.html');
