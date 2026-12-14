@@ -1,0 +1,163 @@
+# Analyze Job Openings
+
+![Cypress](https://img.shields.io/badge/Cypress-14-69D3A7?logo=cypress&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=black)
+
+Automação em **Cypress** que pesquisa vagas no LinkedIn, lê a descrição de cada uma e mostra **o que o mercado está pedindo** para uma profissão: quais competências aparecem mais, quantos anos de experiência são exigidos e qual a senioridade das vagas.
+
+O resultado é um relatório HTML interativo, gerado ao fim de cada execução.
+
+> **Por que existe:** em vez de abrir vaga por vaga e anotar os requisitos à mão, a automação faz a leitura e entrega um resumo. Exemplo para QA: quantas vagas pedem Cypress, quantas pedem testes de API, quantas pedem inglês.
+
+---
+
+## Demonstração
+
+### 1. Login manual
+A automação abre o LinkedIn e **pausa** até a pessoa entrar com a própria conta. Nenhuma credencial fica salva no projeto.
+
+![Tela de login com a automação aguardando](docs/imagens/01-login.png)
+
+### 2. Busca pela vaga
+Clica em **Vagas** no menu e digita o cargo escolhido.
+
+![Busca sendo digitada no LinkedIn](docs/imagens/02-busca.png)
+
+### 3. Lista de resultados
+Carrega a lista e percorre os cards de cima para baixo. Vagas de outra área (ex.: "Analista de Qualidade" de indústria) são puladas pelo título.
+
+![Lista de vagas encontradas](docs/imagens/03-lista-de-vagas.png)
+
+### 4. Leitura de cada vaga
+Clica na vaga, lê a descrição no painel e procura as palavras-chave do perfil.
+
+![Vaga aberta e analisada](docs/imagens/04-vaga-analisada.png)
+
+### 5. Fim da execução
+
+![Análise concluída](docs/imagens/05-fim.png)
+
+### 6. Relatório
+
+![Relatório HTML gerado](docs/imagens/06-relatorio.png)
+
+O relatório mostra:
+- quantas vagas pedem cada competência, com gráfico e tabela;
+- a competência mais pedida, a média de anos de experiência e a distribuição por senioridade;
+- cada vaga com as palavras-chave encontradas e o trecho da descrição onde aparecem;
+- filtro por competência: clique numa barra para ver só as vagas que pedem aquilo;
+- a lista das vagas ignoradas por não serem da área.
+
+---
+
+## Como funciona
+
+```mermaid
+flowchart LR
+    A[Login manual] --> B[Menu Vagas]
+    B --> C[Busca o cargo]
+    C --> D[Lista de resultados]
+    D --> E{Título é da área?}
+    E -- não --> D
+    E -- sim --> F[Clica e lê a descrição]
+    F --> G[Procura as palavras-chave]
+    G --> H{Já tem N vagas?}
+    H -- não --> D
+    H -- sim --> I[Relatório HTML]
+```
+
+---
+
+## Instalação
+
+Requisitos: [Node.js](https://nodejs.org/) 18 ou superior.
+
+```bash
+git clone https://github.com/NicolasStudio/Analyze-Job-Openings.git
+cd Analyze-Job-Openings
+npm install
+```
+
+## Como usar
+
+```bash
+npm run buscar
+```
+
+O terminal pergunta o que buscar (os valores entre colchetes são o padrão, de `config/busca.json`):
+
+```
+Qual vaga você quer buscar? [Analista de QA]:
+Localização (ou "-" para qualquer lugar) [Brasil]:
+Qual perfil de palavras-chave usar? [qa]:
+Quantas vagas analisar? [5]:
+```
+
+Em seguida o Cypress abre o LinkedIn. **Faça login na janela que abrir:** a automação está pausada e continua sozinha depois do login, com espera de até 5 minutos. No fim, o relatório abre no navegador.
+
+| Comando | O que faz |
+|---|---|
+| `npm run buscar` | Execução normal, com perguntas no terminal |
+| `npm run capturas` | Igual ao `buscar`, mas salva prints de cada etapa em `docs/imagens/` |
+| `npm run cy:open` | Abre o Cypress interativo (usa `config/busca.json`) |
+| `npm run reprocessar` | Refaz o relatório da última coleta **sem abrir o LinkedIn** (útil depois de mudar as palavras-chave) |
+| `npm run exemplo` | Gera um relatório com dados fictícios, para ver o formato |
+| `npm run abrir-relatorio` | Abre o último relatório |
+
+Os relatórios ficam em `reports/` e não vão para o git.
+
+---
+
+## Perfis: área e palavras-chave
+
+Cada profissão é um perfil em [`config/perfis.json`](config/perfis.json), com duas listas:
+
+```json
+"qa": {
+  "titulos": ["qa", "quality assurance", "tester", "analista de testes"],
+  "palavrasChave": {
+    "Testes funcionais": ["teste funcional", "testes funcionais", "functional testing"],
+    "Automação de testes": ["automação de testes", "test automation"],
+    "Cypress": ["cypress"]
+  }
+}
+```
+
+- **`titulos`**: filtro de área. Só entram no relatório vagas cujo título tenha um desses termos. A busca do LinkedIn traz muitas vagas parecidas, mas de outra área.
+- **`palavrasChave`**: cada competência tem uma lista de sinônimos, e basta um deles aparecer na descrição.
+- Maiúsculas e acentos não importam, e o termo precisa aparecer inteiro: "java" não conta como "javascript".
+
+Para analisar outra profissão, crie um perfil novo e escolha esse perfil no `npm run buscar`.
+
+---
+
+## Estrutura do projeto
+
+```
+config/
+  busca.json                 valores padrão da busca
+  perfis.json                área e palavras-chave por profissão
+cypress/
+  e2e/analisar-vagas.cy.js   o fluxo completo
+  support/commands.js        comandos customizados (login, busca, leitura da lista e da vaga)
+  support/seletores.js       seletores do LinkedIn
+src/
+  analisador.js              palavras-chave, anos de experiência e senioridade
+  relatorio.js               geração do relatório HTML
+scripts/                     buscar, reprocessar e abrir relatório
+docs/imagens/                prints usados neste README
+```
+
+### Decisões técnicas
+- **Login manual com `cy.session`:** sem credenciais no código. No `cypress open` a sessão é reaproveitada entre execuções.
+- **Seletores resilientes:** a interface nova do LinkedIn usa classes com nomes aleatórios. Por isso a automação se orienta por atributos estáveis (`componentkey`, `role`) e por textos ("Sobre a vaga").
+- **Economia de memória:** o log de requisições de rede fica oculto, e anúncios, rastreadores, imagens e fontes são bloqueados. Sem isso, a aba do navegador estoura a memória em execuções longas.
+- **Progresso salvo a cada vaga:** se a execução cair no meio, `npm run reprocessar` gera o relatório com o que já foi coletado.
+- **Diagnóstico:** quando um elemento não é encontrado, o HTML da página é salvo em `reports/debug-*.html` para ajustar os seletores.
+
+---
+
+## Aviso
+
+Projeto pessoal e educacional, para estudo de automação com Cypress. Os termos de uso do LinkedIn não permitem automação e coleta de dados, e a conta usada pode receber avisos ou restrições. Use com moderação: poucas vagas por execução, com pausas entre elas, que a automação já faz.

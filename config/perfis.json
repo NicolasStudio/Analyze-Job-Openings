@@ -1,0 +1,43 @@
+{
+  "qa": {
+    "titulos": ["qa", "q.a", "quality assurance", "qualidade de software", "tester", "test analyst", "test engineer", "testing", "analista de testes", "analista de teste", "teste de software", "testes de software", "automacao de testes", "sdet", "quality engineer"],
+    "palavrasChave": {
+      "Testes funcionais": ["teste funcional", "testes funcionais", "functional testing", "functional test"],
+      "Testes manuais": ["teste manual", "testes manuais", "manual testing"],
+      "Automação de testes": ["automacao de testes", "automação de testes", "testes automatizados", "test automation", "automated testing", "automacao"],
+      "Cypress": ["cypress"],
+      "Selenium": ["selenium", "webdriver"],
+      "Playwright": ["playwright"],
+      "Robot Framework": ["robot framework"],
+      "Appium / Mobile": ["appium", "testes mobile", "mobile testing"],
+      "Testes de API": ["teste de api", "testes de api", "api testing", "postman", "rest assured", "restassured", "insomnia"],
+      "Testes de performance": ["teste de performance", "testes de performance", "performance testing", "jmeter", "k6", "gatling", "teste de carga", "testes de carga", "load testing"],
+      "BDD / Cucumber": ["bdd", "cucumber", "gherkin"],
+      "CI/CD": ["ci/cd", "ci cd", "jenkins", "github actions", "gitlab ci", "azure devops", "pipeline", "pipelines"],
+      "JavaScript / TypeScript": ["javascript", "typescript", "node.js", "nodejs"],
+      "Java": ["java"],
+      "Python": ["python"],
+      "SQL / Banco de dados": ["sql", "banco de dados", "database", "mysql", "postgresql", "oracle"],
+      "Metodologias ágeis": ["scrum", "kanban", "agil", "ágil", "ageis", "ágeis", "agile"],
+      "Gestão de bugs (Jira)": ["jira", "azure boards", "bugs", "defeitos"],
+      "Plano / casos de teste": ["plano de teste", "planos de teste", "caso de teste", "casos de teste", "test case", "test cases", "test plan"],
+      "Git": ["git", "github", "gitlab", "bitbucket"],
+      "Inglês": ["ingles", "inglês", "english"],
+      "ISTQB / CTFL": ["istqb", "ctfl"]
+    }
+  },
+  "desenvolvedor-frontend": {
+    "titulos": ["front", "frontend", "front-end", "front end", "react", "angular", "vue", "web developer", "desenvolvedor web"],
+    "palavrasChave": {
+      "React": ["react", "react.js", "reactjs"],
+      "Angular": ["angular"],
+      "Vue": ["vue", "vue.js", "vuejs"],
+      "TypeScript": ["typescript"],
+      "JavaScript": ["javascript"],
+      "HTML / CSS": ["html", "css", "sass", "scss"],
+      "Testes (Jest / Cypress)": ["jest", "cypress", "testing library", "testes unitarios", "testes unitários"],
+      "Git": ["git", "github", "gitlab"],
+      "Inglês": ["ingles", "inglês", "english"]
+    }
+  }
+}

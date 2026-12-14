@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "cargo": "Analista de QA (dados de exemplo)",
+    "localizacao": "Brasil",
+    "perfil": "qa",
+    "maxVagas": 4,
+    "coletadoEm": "2026-12-13T19:00:00.000Z"
+  },
+  "vagas": [
+    {
+      "id": "1001",
+      "titulo": "Analista de QA Pleno",
+      "empresa": "Empresa Exemplo A",
+      "local": "São Paulo, SP (Híbrido)",
+      "descricao": "Sobre a vaga\nBuscamos Analista de QA Pleno para atuar em squad ágil (Scrum).\nResponsabilidades:\n- Elaborar plano de teste e casos de teste\n- Executar testes funcionais e testes de API com Postman\n- Desenvolver automação de testes com Cypress e JavaScript\n- Registrar e acompanhar bugs no Jira\nRequisitos:\n- 3 anos de experiência com qualidade de software\n- Conhecimento em SQL e Git\n- Inglês intermediário\nDiferencial: ISTQB CTFL",
+      "url": "https://www.linkedin.com/jobs/view/1001/"
+    },
+    {
+      "id": "1002",
+      "titulo": "QA Engineer Sênior",
+      "empresa": "Empresa Exemplo B",
+      "local": "Remoto",
+      "descricao": "We are looking for a Senior QA Engineer.\n- 5+ years of experience in test automation\n- Strong experience with Playwright or Selenium WebDriver using TypeScript or Java\n- API testing with Rest Assured\n- CI/CD pipelines with GitHub Actions\n- Performance testing with k6 or JMeter\n- Advanced English",
+      "url": "https://www.linkedin.com/jobs/view/1002/"
+    },
+    {
+      "id": "1003",
+      "titulo": "Analista de Testes Júnior",
+      "empresa": "Empresa Exemplo C",
+      "local": "Belo Horizonte, MG",
+      "descricao": "Atividades:\nExecução de testes manuais e testes funcionais em aplicações web e mobile.\nEscrita de cenários em BDD (Gherkin).\nRequisitos: mínimo de 1 ano de experiência na área, conhecimento em metodologias ágeis e banco de dados.",
+      "url": "https://www.linkedin.com/jobs/view/1003/"
+    },
+    {
+      "id": "1004",
+      "titulo": "Estágio em Qualidade",
+      "empresa": "Empresa Exemplo D",
+      "local": "Curitiba, PR",
+      "descricao": "Programa de estágio para estudantes de tecnologia. Você vai aprender sobre qualidade de software junto ao time.",
+      "url": "https://www.linkedin.com/jobs/view/1004/"
+    }
+  ]
+}

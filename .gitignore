@@ -1,0 +1,7 @@
+node_modules/
+cypress.env.json
+reports/*
+!reports/.gitkeep
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
